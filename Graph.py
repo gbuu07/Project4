@@ -1,0 +1,91 @@
+### Your NAMES:
+###
+from tkinter import *
+from Stack import *
+from Queue import *
+from Heap import *
+import sys
+
+
+class Vertex:
+    def __init__(self, i, j):
+        self.i = i
+        self.j = j
+        self.visited = False
+
+    def __str__(self):
+        return f"({self.i},{self.j})"
+
+
+class Graph:
+    def __init__(self, nx, ny):
+        self.nx = nx
+        self.ny = ny
+        self.nVertex = nx * ny
+        self.vertices = []
+        for j in range(ny):
+            for i in range(nx):
+                self.vertices.append(Vertex(i, j))
+        self.adjMat = [[0] * self.nVertex for _ in range(self.nVertex)]
+
+    def getnVertex(self):
+        return self.nVertex
+
+    def addEdge(self, source, destination, weight=1):
+        self.adjMat[source][destination] = weight
+        self.adjMat[destination][source] = weight
+
+    def form2DGrid(self):
+        for j in range(self.ny):
+            for i in range(self.nx):
+                node = j * self.nx + i
+                if i < self.nx - 1:
+                    self.addEdge(node, node + 1, 1)
+                if j < self.ny - 1:
+                    self.addEdge(node, node + self.nx, 1)
+
+    def displayInfoGraph(self):
+        total = 0
+        print("\nList of edges + weights:")
+        for i in range(self.nVertex):
+            for j in range(i + 1, self.nVertex):
+                weight = self.adjMat[i][j]
+                if weight != 0:
+                    print(self.vertices[i], "<==>", self.vertices[j], weight)
+                    total += weight
+        print("Total weight:", total)
+        return total
+
+    def displayAdjMat(self):
+        print("\nMatrix:")
+        for row in self.adjMat:
+            print(*row)
+
+    @staticmethod
+    def toTkinter(x,y,xmin,xmax,ymin,ymax,width,height):
+        i=int((x-xmin)*(width)/(xmax-xmin))
+        j=int((ymax-y)*(height)/(ymax-ymin))
+        return i,j
+
+    def plot(self, color):
+        root = Tk()
+        w = 80 * self.nx
+        h = 80 * self.ny
+        canvas = Canvas(root, width=w, height=h, bg="white")
+        canvas.pack()
+        points = []
+        for vertex in self.vertices:
+            points.append(Graph.toTkinter(vertex.i, vertex.j, -1,
+                          self.nx, -1, self.ny, w, h))
+
+        for i in range(self.nVertex):
+            for j in range(i + 1, self.nVertex):
+                weight = self.adjMat[i][j]
+                if weight != 0:
+                    x1, y1 = points[i]
+                    x2, y2 = points[j]
+                    canvas.create_line(x1, y1, x2, y2, width=3*weight, fill=color)
+
+        for x, y in points:
+            canvas.create_oval(x-10, y-10, x+10, y+10, fill=color, outline=color)
+        root.mainloop()
