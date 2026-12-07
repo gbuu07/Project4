@@ -61,6 +61,49 @@ class Graph:
         for row in self.adjMat:
             print(*row)
 
+    def getAdjUnvisitedNode(self, v):
+        for j in range(self.nVertex):
+            if self.adjMat[v][j] != 0 and not self.vertices[j].visited:
+                return j
+        return -1
+
+    def resetVisited(self):
+        for vertex in self.vertices:
+            vertex.visited = False
+
+    def dfs(self, start):
+        mst = Graph(self.nx, self.ny)
+        stack = Stack()
+        self.vertices[start].visited = True
+        stack.push(start)
+        while not stack.isEmpty():
+            current = stack.peek()
+            v = self.getAdjUnvisitedNode(current)
+            if v == -1:
+                stack.pop()
+            else:
+                self.vertices[v].visited = True
+                mst.addEdge(current, v, self.adjMat[current][v])
+                stack.push(v)
+        self.resetVisited()
+        return mst
+
+    def bfs(self, start):
+        mst = Graph(self.nx, self.ny)
+        queue = Queue(self.nVertex)
+        self.vertices[start].visited = True
+        queue.enqueue(start)
+        while not queue.isEmpty():
+            current = queue.dequeue()
+            v = self.getAdjUnvisitedNode(current)
+            while v != -1:
+                self.vertices[v].visited = True
+                mst.addEdge(current, v, self.adjMat[current][v])
+                queue.enqueue(v)
+                v = self.getAdjUnvisitedNode(current)
+        self.resetVisited()
+        return mst
+
     @staticmethod
     def toTkinter(x,y,xmin,xmax,ymin,ymax,width,height):
         i=int((x-xmin)*(width)/(xmax-xmin))
