@@ -1,6 +1,6 @@
 ### Your NAMES:
 # Gia Buu Luong
-# Aymaan Changai Mangalote 
+# Aymaan Changai Mangalote
 from tkinter import *
 from Stack import *
 from Queue import *
@@ -16,6 +16,19 @@ class Vertex:
 
     def __str__(self):
         return f"({self.i},{self.j})"
+
+
+class Edge:
+    def __init__(self, source, destination, weight):
+        self.source = source
+        self.destination = destination
+        self.weight = weight
+
+    def __lt__(self, other):
+        return self.weight < other.weight
+
+    def __gt__(self, other):
+        return self.weight > other.weight
 
 
 class Graph:
@@ -67,7 +80,6 @@ class Graph:
             if self.adjMat[v][j] != 0 and not self.vertices[j].visited:
                 return j
         return -1
-
     def resetVisited(self):
         for vertex in self.vertices:
             vertex.visited = False
@@ -102,6 +114,47 @@ class Graph:
                 mst.addEdge(current, v, self.adjMat[current][v])
                 queue.enqueue(v)
                 v = self.getAdjUnvisitedNode(current)
+        self.resetVisited()
+        return mst
+
+    def load2DGrid(self, filename):
+        try:
+            with open(filename, "r") as file:
+                for line in file:
+                    if line.strip():
+                        source, destination, weight = map(int, line.split())
+                        self.addEdge(source, destination, weight)
+        except FileNotFoundError:
+            print("File does not exist:", filename)
+            sys.exit(0)
+
+    def mstw(self, start):
+        mst = Graph(self.nx, self.ny)
+        heap = Heap()
+        self.resetVisited()
+        current = start
+        self.vertices[current].visited = True
+        count = 0
+
+        while count < self.nVertex - 1:
+            # Add edges from the current vertex to unvisited neighbors.
+            for v in range(self.nVertex):
+                weight = self.adjMat[current][v]
+                if weight != 0 and not self.vertices[v].visited:
+                    heap.insert(Edge(current, v, weight))
+
+            # Ignore edges whose destination has already been visited.
+            edge = heap.remove()
+            while edge is not None and self.vertices[edge.destination].visited:
+                edge = heap.remove()
+            if edge is None:
+                break
+
+            mst.addEdge(edge.source, edge.destination, edge.weight)
+            current = edge.destination
+            self.vertices[current].visited = True
+            count += 1
+
         self.resetVisited()
         return mst
 
